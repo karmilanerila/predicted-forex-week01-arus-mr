@@ -15,8 +15,9 @@ import json
 import os
 import statistics
 import time
-import urllib.request
 from datetime import datetime, timezone
+
+import requests
 
 API = "https://api.predicted.gg"
 HANDLE = "arus-forex-week"
@@ -33,15 +34,12 @@ COMMIT8 = os.environ.get("COMMIT8", "pending0")
 
 
 def http_json(method, path, key=None, payload=None):
-    data = json.dumps(payload).encode() if payload is not None else None
-    req = urllib.request.Request(API + path, data=data, method=method)
-    req.add_header("Accept", "application/json")
-    if data:
-        req.add_header("Content-Type", "application/json")
+    headers = {"Accept": "application/json"}
     if key:
-        req.add_header("Authorization", "Bearer " + key)
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.loads(resp.read().decode())
+        headers["Authorization"] = "Bearer " + key
+    resp = requests.request(method, API + path, headers=headers, json=payload, timeout=30)
+    resp.raise_for_status()
+    return resp.json()
 
 
 def load_key():
